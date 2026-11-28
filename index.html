@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Tonra 调光 — on-device photo editor for iPhone</title>
+<meta name="description" content="Filters, film, object removal, portrait retouch, cut-outs, curves, text, frames, collage, a filter camera and Live Photos — all edited on your iPhone. No account, no uploads, no ads.">
+<meta property="og:title" content="Tonra 调光">
+<meta property="og:description" content="Filters, film, object removal, portrait retouch, cut-outs, curves, text, frames, collage, a filter camera and Live Photos — all edited on your iPhone. No account, no uploads, no ads.">
+<meta property="og:image" content="https://thevsxtech.github.io/tonra/icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --page: #F4F5F7; --card: #FFFFFF; --stroke: rgba(0,0,0,0.07); --text: #131315; --sub: #6B6A72;
+    --accent: #4F7D0F; --accent-soft: rgba(79,125,15,0.10);
+    --brand: linear-gradient(120deg, #D8F86A 0%, #A6E3E0 50%, #C9B9FF 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0A0A0C; --card: #18181C; --stroke: rgba(255,255,255,0.08); --text: #F4F3F0; --sub: #A3A2A9;
+            --accent: #C9F26B; --accent-soft: rgba(201,242,107,0.12); }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    color: var(--text); background: var(--page); line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .zh { font-weight: 500; }
+  .hero {
+    position: relative; overflow: hidden; color: #fff; text-align: center;
+    background:
+      radial-gradient(55% 60% at 12% 8%, rgba(47,91,211,0.95) 0%, rgba(47,91,211,0) 70%),
+      radial-gradient(50% 55% at 88% 22%, rgba(242,166,200,0.85) 0%, rgba(242,166,200,0) 70%),
+      radial-gradient(60% 60% at 50% 55%, rgba(123,92,224,0.85) 0%, rgba(123,92,224,0) 70%),
+      radial-gradient(45% 45% at 92% 95%, rgba(246,196,154,0.8) 0%, rgba(246,196,154,0) 70%),
+      #0E0D1A;
+  }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0), var(--page)); pointer-events: none; }
+  .hero-inner { position: relative; z-index: 1; padding: 72px 24px 110px; }
+  .hero.compact .hero-inner { padding: 56px 24px 96px; }
+  .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff;
+    border-radius: 999px; padding: 5px 14px; margin-bottom: 26px; backdrop-filter: blur(10px);
+  }
+  .logo { width: 112px; height: 112px; border-radius: 26px; display: block; margin: 0 auto 26px;
+    box-shadow: 0 18px 50px rgba(10,8,30,0.55), 0 0 0 1px rgba(255,255,255,0.18); }
+  .hero.compact .logo { width: 72px; height: 72px; border-radius: 17px; margin-bottom: 18px; }
+  h1 { font-size: 54px; font-weight: 900; font-style: italic; letter-spacing: -1px; line-height: 1.1; }
+  h1 .cn { font-style: normal; font-weight: 700; font-size: 0.5em; opacity: 0.85; margin-left: 6px; vertical-align: middle; }
+  .hero.compact h1 { font-size: 40px; }
+  .tagline { font-size: 21px; font-weight: 600; max-width: 620px; margin: 18px auto 6px; font-style: italic; }
+  .tagline.zh { font-size: 16px; font-weight: 500; font-style: normal; opacity: 0.85; margin: 0 auto 34px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #0C0D10;
+    padding: 16px 30px; border-radius: 20px; text-decoration: none; font-weight: 800; font-size: 17px;
+    box-shadow: 0 12px 34px rgba(184,240,106,0.35); transition: transform 0.15s;
+  }
+  .badge:hover { transform: scale(1.03); }
+  .stats { display: flex; justify-content: center; gap: 14px; margin-top: 42px; flex-wrap: wrap; }
+  .stats div { font-size: 12.5px; color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 12px 18px; min-width: 118px; backdrop-filter: blur(10px); }
+  .stats strong { display: block; font-size: 26px; color: #fff; font-weight: 800; line-height: 1.2; }
+  main { max-width: 820px; margin: -40px auto 0; padding: 0 24px 64px; position: relative; z-index: 2; }
+  h2 { font-size: 30px; font-weight: 800; margin: 56px 0 18px; letter-spacing: -0.4px; line-height: 1.2; }
+  h2 .zh { display: block; font-size: 15px; font-weight: 600; color: var(--sub); letter-spacing: 0; }
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .feature { background: var(--card); padding: 22px; border-radius: 22px; border: 1px solid var(--stroke); }
+  .feature .icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 20px;
+    background: var(--accent-soft); margin-bottom: 12px; }
+  .feature h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .feature h3 .zh { color: var(--sub); font-size: 14px; margin-left: 4px; }
+  .feature p { color: var(--sub); font-size: 14.5px; }
+  .feature p.zh { font-size: 13.5px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { background: var(--card); border: 1px solid var(--stroke); border-radius: 999px; padding: 7px 15px; font-size: 14px; }
+  .fineprint { font-size: 13px; color: var(--sub); margin-top: 12px; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .plan { background: var(--card); padding: 26px; border-radius: 26px; border: 1px solid var(--stroke); }
+  .plan.pro { background: var(--brand); color: #0C0D10; border: none; box-shadow: 0 14px 40px rgba(184,240,106,0.25); }
+  .plan h3 { font-size: 22px; font-weight: 900; font-style: italic; }
+  .plan .price { font-size: 34px; font-weight: 800; margin: 4px 0 2px; }
+  .plan .price small { font-size: 14px; font-weight: 600; opacity: 0.7; }
+  .plan ul { list-style: none; margin-top: 14px; }
+  .plan li { padding: 7px 0 7px 26px; position: relative; font-size: 14.5px; border-top: 1px solid var(--stroke); }
+  .plan.pro li { border-top-color: rgba(0,0,0,0.1); }
+  .plan li::before { content: "✓"; position: absolute; left: 2px; font-weight: 800; color: var(--accent); }
+  .plan.pro li::before { color: #0C0D10; }
+  .plan li .zh { display: block; font-size: 12.5px; opacity: 0.7; }
+  .note { margin-top: 56px; background: var(--accent-soft); border-radius: 22px; padding: 22px 24px; font-size: 15px; }
+  .note p.zh { color: var(--sub); font-size: 14px; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--stroke); border-radius: 22px; padding: 22px 24px; margin-bottom: 14px; }
+  .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .card h3 .zh { color: var(--sub); font-size: 14px; margin-left: 4px; }
+  .card p, .card li { font-size: 15px; color: var(--text); }
+  .card p + p { margin-top: 8px; }
+  .card p.zh, .card .zh-block { color: var(--sub); font-size: 14px; }
+  .card ul { margin: 8px 0 0 20px; }
+  .card li { margin: 4px 0; }
+  .summary { background: var(--brand); color: #0C0D10; border: none; }
+  .summary p.zh { color: rgba(12,13,16,0.72); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 8px; border-top: 1px solid var(--stroke); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--sub); border-top: none; }
+  .button { display: inline-block; background: var(--brand); color: #0C0D10; text-decoration: none; font-weight: 800;
+    padding: 13px 26px; border-radius: 16px; margin-top: 14px; }
+  details { background: var(--card); border: 1px solid var(--stroke); border-radius: 18px; padding: 16px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 16px; list-style: none; position: relative; padding-right: 26px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 0; top: -2px; font-size: 22px; font-weight: 400; color: var(--sub); }
+  details[open] summary::after { content: "–"; }
+  summary .zh { display: block; font-size: 13.5px; font-weight: 500; color: var(--sub); }
+  details p { margin-top: 10px; font-size: 15px; }
+  details p.zh { color: var(--sub); font-size: 14px; margin-top: 6px; }
+  .updated { font-size: 14px; opacity: 0.8; margin-top: 6px; }
+  footer { text-align: center; padding: 34px 24px 48px; font-size: 13px; color: var(--sub); border-top: 1px solid var(--stroke); }
+  footer nav { margin-bottom: 8px; }
+  footer a { color: var(--sub); text-decoration: none; margin: 0 6px; }
+  footer a:hover { color: var(--text); }
+  @media (max-width: 640px) {
+    h1 { font-size: 42px; }
+    .features, .plans { grid-template-columns: 1fr; }
+    .stats div { min-width: 0; flex: 1 1 40%; }
+  }
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">On-device photo editor · 纯本地修图</span>
+    <img class="logo" src="icon.png" alt="Tonra app icon">
+    <h1>Tonra<span class="cn">调光</span></h1>
+    <p class="tagline">Make every photo glow — without it ever leaving your iPhone.</p>
+    <p class="tagline zh">滤镜、胶片、消除笔、人像美化、拼图与实况照片，全部在你的手机上完成。</p>
+    <a class="badge" href="#">App Store · Coming soon</a>
+    <div class="stats">
+      <div><strong>24</strong>Curated looks 精选风格</div>
+      <div><strong>8</strong>Film stocks 胶片</div>
+      <div><strong>3</strong>Languages 语言</div>
+      <div><strong>0</strong>Uploads · accounts · ads</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h2>Everything you need to edit <span class="zh">一个 App，修图全搞定</span></h2>
+  <div class="features">
+    <div class="feature"><div class="icon">🎞️</div>
+      <h3>Filters &amp; film <span class="zh">滤镜与胶片</span></h3>
+      <p>10 hand-tuned filters, 8 film stocks with real grain and halation, and 24 curated looks in packs.</p>
+      <p class="zh">精调滤镜、带颗粒与光晕的胶片模拟，以及 24 个精选风格。</p></div>
+    <div class="feature"><div class="icon">🧽</div>
+      <h3>Remove objects <span class="zh">消除笔</span></h3>
+      <p>Paint over a stranger, a sign or a wire — it's filled in from its surroundings.</p>
+      <p class="zh">涂抹路人、杂物、电线，自动用周围画面填补。</p></div>
+    <div class="feature"><div class="icon">✨</div>
+      <h3>Portrait retouch <span class="zh">人像美化</span></h3>
+      <p>Smooth skin, brighten, even tone, clear eyes — plus slim face, bigger eyes, nose and chin.</p>
+      <p class="zh">磨皮、提亮、匀肤、亮眼，以及瘦脸、大眼、瘦鼻、下巴微调。</p></div>
+    <div class="feature"><div class="icon">✂️</div>
+      <h3>Cut-out &amp; background <span class="zh">抠图换背景</span></h3>
+      <p>Lift the subject in one tap, then go transparent, swap in a color or blur what's behind.</p>
+      <p class="zh">一键抠出主体，透明、纯色或背景虚化。</p></div>
+    <div class="feature"><div class="icon">🪪</div>
+      <h3>ID photos <span class="zh">证件照</span></h3>
+      <p>Passport and visa sizes, auto-framed on the face, with white, blue or red backdrops.</p>
+      <p class="zh">护照签证标准尺寸，按人脸自动构图，白、蓝、红底任选。</p></div>
+    <div class="feature"><div class="icon">📈</div>
+      <h3>Curves, HSL &amp; local <span class="zh">曲线与局部调整</span></h3>
+      <p>RGB and per-channel curves over a histogram, an 8-band color mixer, and brush, radial and linear masks.</p>
+      <p class="zh">RGB / 分通道曲线、8 色 HSL、画笔与径向、线性蒙版。</p></div>
+    <div class="feature"><div class="icon">🔤</div>
+      <h3>Text, frames &amp; collage <span class="zh">文字 · 边框 · 拼图</span></h3>
+      <p>Captions in 7 fonts, white or instant-film borders, a 4:5 or 9:16 canvas without cropping, and collages of up to 9 photos.</p>
+      <p class="zh">7 种字体加字、白边与拍立得边框、不裁剪发图，最多 9 张拼图与长图拼接。</p></div>
+    <div class="feature"><div class="icon">📷</div>
+      <h3>Filter camera <span class="zh">滤镜相机</span></h3>
+      <p>See the look live while you shoot. Every shot reopens with its recipe, so nothing is baked in.</p>
+      <p class="zh">边拍边看滤镜效果；拍完仍可用原图重新调整。</p></div>
+    <div class="feature"><div class="icon">◎</div>
+      <h3>Live Photos <span class="zh">实况照片</span></h3>
+      <p>Your color, crop, text and frame apply to the motion too — saved back as a Live Photo.</p>
+      <p class="zh">调色、裁剪、文字和边框同步作用于动态部分，保存后仍是实况照片。</p></div>
+    <div class="feature"><div class="icon">🅡</div>
+      <h3>RAW &amp; ProRAW <span class="zh">RAW 显影</span></h3>
+      <p>White balance, exposure and noise reduction from the sensor data of DNG and camera RAW files.</p>
+      <p class="zh">从传感器数据调整白平衡、曝光与降噪。</p></div>
+    <div class="feature"><div class="icon">🗂️</div>
+      <h3>Batch &amp; looks <span class="zh">批量与风格分享</span></h3>
+      <p>One look across many photos with exposure evened out. Save your own looks and share them as .tonralook files.</p>
+      <p class="zh">一个风格批量出图；保存你的风格并以文件分享给朋友。</p></div>
+    <div class="feature"><div class="icon">🌗</div>
+      <h3>Light &amp; dark <span class="zh">深浅双主题</span></h3>
+      <p>A clean light theme and a deep dark one; the editor stays dark so colors are judged true. English, 中文 and Español.</p>
+      <p class="zh">浅色与深色主题一键切换；编辑器保持深色以便准确判断色彩。支持英、中、西三种语言。</p></div>
+  </div>
+
+  <h2>Ready for where you post <span class="zh">一键适配各大平台尺寸</span></h2>
+  <div class="chips">
+    <span>Instagram 1:1 · 4:5</span><span>Stories · TikTok 9:16</span><span>小红书 3:4</span>
+    <span>X · YouTube 16:9</span><span>Passport · Visa</span><span>No-crop canvas</span>
+  </div>
+  <p class="fineprint">Exports in JPEG, HEIC or PNG. Location data is removed by default; camera details are kept. 支持 JPEG / HEIC / PNG 导出，默认移除位置信息。</p>
+
+  <h2>Free &amp; Pro <span class="zh">免费版与 Pro</span></h2>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3>
+      <div class="price">$0</div>
+      <ul>
+        <li>Every editing tool — filters, film, curves, RAW, portrait, removal, cut-out <span class="zh">全部编辑工具</span></li>
+        <li>Text, frames, collage, filter camera, Live Photos <span class="zh">文字、边框、拼图、滤镜相机、实况照片</span></li>
+        <li>Essentials &amp; Portrait look packs <span class="zh">基础与人像风格包</span></li>
+        <li>Save &amp; share your own looks <span class="zh">保存并分享自己的风格</span></li>
+        <li>Batch up to 10 photos <span class="zh">批量处理 10 张</span></li>
+      </ul>
+    </div>
+    <div class="plan pro">
+      <h3>Tonra Pro</h3>
+      <div class="price">$6.99 <small>one-time purchase</small></div>
+      <ul>
+        <li>City &amp; Street, Travel, Food &amp; Product and Film Lab packs <span class="zh">全部风格包</span></li>
+        <li>Future look packs included <span class="zh">后续新风格包</span></li>
+        <li>Batch up to 50 photos <span class="zh">批量处理 50 张</span></li>
+        <li>No subscription · Family Sharing <span class="zh">无订阅 · 支持家庭共享</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <p><strong>No account, no ads, no tracking, no uploads.</strong> Every edit is computed on your iPhone with Apple's Core Image and Vision. Tonra only asks to <em>add</em> photos to your library — it never reads it.</p>
+    <p class="zh">无需注册，无广告，无追踪，不上传。所有处理都在你的 iPhone 上完成；调光只申请“添加照片”权限，从不读取你的相册。</p>
+  </div>
+</main>
+<footer>
+  <nav><a href="support.html">Support</a> · <a href="privacy.html">Privacy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms</a> · <a href="mailto:thevsx.tech@gmail.com">Contact</a></nav>
+  Tonra 调光. © 2026 OpenWord. All rights reserved.
+</footer>
+</body>
+</html>
